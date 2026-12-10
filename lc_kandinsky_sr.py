@@ -411,7 +411,7 @@ class LCKandinskyUpscale:
                                       "dark or black and white pictures). 1 = the source's color. 0.5 fits most pictures. "
                                       "Detail is the same at every setting."}),
             "vae": ("VAE", {"tooltip": "Optional. Wire the FLUX.1 VAE you already loaded (ae.safetensors) and the node uses it "
-                                       "instead of loading its own. Only the FLUX.1 VAE works here."}),
+                                       "instead of loading its own. Any other VAE (your model's, or one Anything Everywhere wires in) is ignored and the node loads its own."}),
         }}
 
     RETURN_TYPES = ("IMAGE", "MASK")
@@ -429,11 +429,14 @@ class LCKandinskyUpscale:
         t = CREATIVITY[factor][int(creativity)]
         t_face = CREATIVITY[factor][int(face_creativity)]
         patcher = _model(_model_path(model))
+        if vae is not None and (getattr(vae, "latent_channels", 16) != 16 or getattr(vae, "latent_dim", 2) != 2):
+            # not the FLUX.1 VAE (16 channels is not enough: the Qwen-Image / Wan VAE of Krea 2 also has 16, but makes
+            # video-shaped latents). Anything Everywhere wires the model's VAE into this socket on its own, so this is
+            # not an error: use our own.
+            print("[LC Kandinsky Upscale] the wired VAE is not the FLUX.1 VAE: using ae.safetensors instead")
+            vae = None
         if vae is None:
             vae = _vae(_vae_path())
-        elif getattr(vae, "latent_channels", 16) != 16:
-            raise ValueError(f"[LC Kandinsky Upscale] The wired VAE has {vae.latent_channels} latent channels. Kandinsky needs the "
-                             f"FLUX.1 VAE (ae.safetensors, 16 channels). Unplug it and the node loads its own.")
         B, H, W = int(image.shape[0]), int(image.shape[1]), int(image.shape[2])
         oh, ow = H * factor, W * factor
         masks = None
