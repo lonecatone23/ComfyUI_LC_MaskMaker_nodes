@@ -66,6 +66,7 @@ _load("lc_relay_vsr")
 _load("lc_kandinsky_sr")
 _load("lc_moss_box_edit")
 _load("lc_face_expression")
+_load("lc_damage_mask")
 
 WEB_DIRECTORY = "./web"
 
