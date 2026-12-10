@@ -43,6 +43,7 @@ const PLAIN = new Set([
   "LCVOSRUpscale",
   "LCVOSRUpscalePipe",
   "LCRelayVSRUpscale",
+  "LCKandinskyUpscale",
   "LCDetailFinder",
   "LCDetailSorter",
   "LCMOSSControl",
